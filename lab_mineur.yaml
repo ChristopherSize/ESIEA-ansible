@@ -1,0 +1,53 @@
+---
+
+- hosts: myhosts
+  become: true
+  tasks:
+
+  - name: Copier un fichier install_nginx
+    ansible.builtin.copy:
+      src: ./install_nginx.sh        
+      dest: /home/mvogozedaniel/install_nginx.sh 
+      mode: '0744'
+
+  - name: Execute the script to install install_nginx
+    ansible.builtin.shell: /home/mvogozedaniel/install_nginx.sh
+
+- hosts: app1
+  become: true
+  tasks:
+
+  - name: Copier le fichier html vers notre serveur app1
+    ansible.builtin.copy:
+      src: ./app1.html        
+      dest: /var/www/html/index.nginx-debian.html
+
+
+- hosts: app2
+  become: true
+  tasks:
+
+  - name: Copier le fichier html vers notre serveur app2
+    ansible.builtin.copy:
+      src: ./app2.html        
+      dest: /var/www/html/index.nginx-debian.html
+
+
+- hosts: load_balancer
+  become: true
+  tasks:
+
+  - name: Copier le fichier path-routing-config vers notre serveur load_balancer
+    ansible.builtin.copy:
+      src: ./path-routing-config.txt        
+      dest: /etc/nginx/sites-enabled/default
+  
+  - name: Copy restart nginx file to serveur
+    ansible.builtin.copy:
+      src: ./restart_nginx.sh        
+      dest: /home/mvogozedaniel/restart_nginx.sh 
+      mode: '0744'
+
+  - name: Execute the script to restart install_nginx
+    ansible.builtin.shell: /home/mvogozedaniel/restart_nginx.sh
+
